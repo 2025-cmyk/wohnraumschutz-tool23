@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Entscheidungshilfe Wohnraumschutz</title>
+  <style>
+    body{font-family:sans-serif;background:#f7f7f7;margin:0}
+    #app{max-width:600px;margin:2rem auto;padding:1rem;background:#fff;
+         box-shadow:0 2px 8px rgba(0,0,0,0.1);border-radius:8px}
+    .q{margin-bottom:1rem}label{font-weight:bold;display:block}
+    select, button{margin-top:.5rem;padding:.5rem}
+    #res{margin-top:1.5rem;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const qs = [
+      {q:"1. Wird der Ort seit >2 Wochen dauerhaft bewohnt?", opts:["Ja","Nein"], rec:"Prüfung Art. 13 GG", chk:"Nutzungsdauer dokumentieren"},
+      {q:"2. Gibt es feste bauliche Strukturen?", opts:["Ja","Nein"], rec:"Bauliche Kontrollen", chk:"Fotos anfertigen"},
+      {q:"3. Ist Privatsphäre erkennbar?", opts:["Ja","Nein"], rec:"Nur mit richterlicher Anordnung", chk:"Abgrenzung prüfen"},
+      {q:"4. Anzeichen Wohnung (Möbel)?", opts:["Ja","Nein"], rec:"Wohncharakter prüfen", chk:"Inventar dokumentieren"},
+      {q:"5. Liegt Gefahr im Verzug?", opts:["Ja","Nein"], rec:"Sofortmaßnahme einleiten", chk:"Gefahrenquelle benennen"},
+      {q:"6. Räumungsfrist & Unterbringung angekündigt?", opts:["Ja","Nein"], rec:"Verhältnismäßigkeit prüfen", chk:"Fristprotokoll sichern"},
+      {q:"7. Räumungstitel rechtsgültig?", opts:["Ja","Nein"], rec:"Gerichtsvollzieher beauftragen", chk:"Titel prüfen"}
+    ];
+    const app=document.getElementById("app"), ans=[];
+    function build(){
+      app.innerHTML="";
+      qs.forEach((o,i)=>{
+        const d=document.createElement("div"); d.className="q";
+        d.innerHTML=`
+          <label>${o.q}</label>
+          <select onchange="ans[${i}]=this.value;build()">
+            <option value></option>${o.opts.map(v=>`<option>${v}</option>`).join("")}
+          </select>
+          <div style="font-size:.85em;color:#555">
+            ⮞ Empfehlung: ${o.rec}<br>⮞ Checkpunkt: ${o.chk}
+          </div>`;
+        app.appendChild(d);
+      });
+      const btn=document.createElement("button");
+      btn.textContent="Gesamtempfehlung anzeigen";
+      btn.onclick=show; app.appendChild(btn);
+      const r=document.createElement("div"); r.id="res"; app.appendChild(r);
+    }
+    function show(){
+      if (ans.some(v=>!v)) {
+        return document.getElementById("res").textContent="Bitte alle Fragen beantworten.";
+      }
+      if (ans[4]=="Ja") return res.textContent="⚠️ Gefahr im Verzug – Sofortmaßnahme zulässig";
+      if (ans[6]=="Ja") return res.textContent="✅ Räumung durch Gerichtsvollzieher möglich";
+      const sum=ans.slice(0,4).filter(v=>"Ja"==v).length;
+      if (sum>=3) return res.textContent="✅ Wohnungsschutz – gerichtliche Anordnung nötig";
+      if (ans[5]=="Nein") return res.textContent="❌ Räumung unzulässig – Sozialangebot fehlt";
+      res.textContent="ℹ️ Weitere Prüfung erforderlich";
+    }
+    build();
+  </script>
+</body>
+</html>
